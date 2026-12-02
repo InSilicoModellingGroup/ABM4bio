@@ -200,9 +200,19 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
       //
       const std::string& CP_name = // cell phenotype name
         p->get<std::string>("phenotype_ID/"+std::to_string(cell->GetPhenotype()));
+      // CAP apoptotic cells retain their last cycling phase as an observation
+      // proxy. Their phenotype-age clock still controls fate transitions.
+      const bool timed_cycle = p->have_parameter<double>(CP_name+"/can_divide/doubling_time_h");
+      const bool freeze_cap_cycle = CP_name == "early_apopt_CC" || CP_name == "late_apopt_CC";
+      const auto preserve_cap_phase = [&]() {
+        const std::string next = p->get<std::string>("phenotype_ID/"+std::to_string(cell->GetPhenotype()));
+        return (CP_name == "alive_CC" && next == "early_apopt_CC") ||
+               (CP_name == "early_apopt_CC" && next == "late_apopt_CC") ||
+               (CP_name == "late_apopt_CC" && next == "necrotic");
+      };
       //
       // make sure that the cell is never in this phase
-      if (cell->GetPhase() == bdm::BiologicalCell::Phase::I0)
+      if (!freeze_cap_cycle && cell->GetPhase() == bdm::BiologicalCell::Phase::I0)
         {
           // set the phase
           cell->SetPhase(bdm::BiologicalCell::Phase::G1);
@@ -215,7 +225,12 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
       // simply update the cell age
       cell->IncrementAge();
       // update the cell-cycle phase
-      cell->IncrementCycleTime();
+      if (!freeze_cap_cycle)
+        {
+          cell->IncrementCycleTime();
+          // One sampled clock advances G1 -> S -> G2/M independently of growth.
+          cell->AdvanceDivisionTimer();
+        }
       // we should check if cell is inside the simulation domain
       if (!cell->CheckPositionValidity())
         {
@@ -380,14 +395,14 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
             }
         }
       // check if the cell has been underway the division phase
-      if (cell->GetPhase() == bdm::BiologicalCell::Phase::G2)
+      if (!timed_cycle && !freeze_cap_cycle && cell->GetPhase() == bdm::BiologicalCell::Phase::G2)
         {
           // update the phase
           cell->SetPhase(bdm::BiologicalCell::Phase::Di);
           // now skip running all subsequent cell mechanisms
           return;
         }
-      else if (cell->GetPhase() == bdm::BiologicalCell::Phase::Di)
+      else if (!timed_cycle && !freeze_cap_cycle && cell->GetPhase() == bdm::BiologicalCell::Phase::Di)
         {
           if (cell->GetCycleTime()>=p->get<int>(CP_name+"/G1_to_Di/duration"))
             {
@@ -533,10 +548,13 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
                           cell->IncrementNumberOfTrasformations();
                           // reset the age of the cell
                           cell->SetAge();
-                          // reset the cell-cycle
-                          cell->ResetCycleTime();
-                          // reset the phase
-                          cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                          // A CAP fate change is not a return to biological G1.
+                          // Other phenotype transformations retain legacy behavior.
+                          if (!preserve_cap_phase())
+                            {
+                              cell->ResetCycleTime();
+                              cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                            }
                           //
                           const std::string CP_new_name = // cell phenotype name
                             p->get<std::string>("phenotype_ID/"+std::to_string(cell->GetPhenotype()));
@@ -582,6 +600,56 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
               //...end of substances loop
             }
           // ++++++++++++++++++++++++++++++++++++++++++++++
+          // Chemistry-independent basal fate (needed for untreated control:
+          // H2O2~0 and NO2≪ chemical thresholds cannot drive the CAP gates).
+          if ( can_continue &&
+               p->have_parameter<int>(CP_name+"/can_transform/spontaneous/new_phenotype") )
+            {
+              if (rg->Uniform(0.0,1.0) <= p->get<double>(CP_name+"/can_transform/spontaneous/probability"))
+                {
+                  if ( cell->GetAge() >= p->get<int>(CP_name+"/can_transform/spontaneous/time_window_open" ) &&
+                       cell->GetAge() <= p->get<int>(CP_name+"/can_transform/spontaneous/time_window_close") )
+                    {
+                      cell->SetPhenotype(p->get<int>(CP_name+"/can_transform/spontaneous/new_phenotype"));
+                      cell->IncrementNumberOfTrasformations();
+                      cell->SetAge();
+                      if (!preserve_cap_phase())
+                        {
+                          cell->ResetCycleTime();
+                          cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                        }
+                      const std::string CP_new_name =
+                        p->get<std::string>("phenotype_ID/"+std::to_string(cell->GetPhenotype()));
+                      double p0, p1, p2;
+                      if (cell->GetPhenotype())
+                        {
+                          p0 = p->get<double>(CP_new_name+"/principal/0");
+                          p1 = p->get<double>(CP_new_name+"/principal/1");
+                          p2 = p->get<double>(CP_new_name+"/principal/2");
+                        }
+                      cell->SetCanApoptose(p->get<bool>(CP_new_name+"/can_apoptose"));
+                      cell->SetCanGrow(p->get<bool>(CP_new_name+"/can_grow"));
+                      cell->SetCanDivide(p->get<bool>(CP_new_name+"/can_divide"));
+                      cell->SetCanMigrate(p->get<bool>(CP_new_name+"/can_migrate"));
+                      cell->SetCanTransform(p->get<bool>(CP_new_name+"/can_transform"));
+                      cell->SetMonitorCycle(p->get<bool>(CP_new_name+"/monitor_cycle"));
+                      if (cell->GetPhenotype())
+                        cell->SetPolarization(diag(p0, p1, p2));
+                      ASSERT_(0==cell->GetNumberOfProtrusions(),
+                              "an exception is caught");
+                      ASSERT_(12==p->get<int>(CP_new_name+"/mechanism_order") ||
+                              0==cell->GetPhenotype(),
+                              "an exception is caught");
+                      if (p->have_parameter<std::string>(CP_new_name+"/regulatory_network/from_file"))
+                        read_regulatory_network_data(
+                          p->get<std::string>(CP_new_name+"/regulatory_network/from_file"),
+                          cell->SetRegulatoryNetworkData() );
+                      has_transformed = true;
+                      can_continue = false;
+                    }
+                }
+            }
+          // ++++++++++++++++++++++++++++++++++++++++++++++
           //
           const int n_s =
             p->get<int>(CP_name+"/regulatory_network/number_of_species");
@@ -611,10 +679,13 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
                           cell->IncrementNumberOfTrasformations();
                           // reset the age of the cell
                           cell->SetAge();
-                          // reset the cell-cycle
-                          cell->ResetCycleTime();
-                          // reset the phase
-                          cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                          // A CAP fate change is not a return to biological G1.
+                          // Other phenotype transformations retain legacy behavior.
+                          if (!preserve_cap_phase())
+                            {
+                              cell->ResetCycleTime();
+                              cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                            }
                           //
                           const std::string CP_new_name = // cell phenotype name
                             p->get<std::string>("phenotype_ID/"+std::to_string(cell->GetPhenotype()));
@@ -678,12 +749,12 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
         }
       // check if cell can grow
       bool has_grown = false;
-      if (cell->GetCanGrow())
+      if (!freeze_cap_cycle && cell->GetCanGrow())
       // ++++++++++++++++++++++++++++++++++++++++++++++++++
       // make sure that the cell is the right phase
       if ( ( cell->GetPhase() == bdm::BiologicalCell::Phase::G1 ||
              cell->GetPhase() == bdm::BiologicalCell::Phase::Sy ) &&
-           cell->GetCycleTime() < p->get<int>(CP_name+"/G1_to_Sy/duration") )
+           (timed_cycle || cell->GetCycleTime() < p->get<int>(CP_name+"/G1_to_Sy/duration")) )
         {
           // check if cell size is within acceptable (upper limit) before proceeding with growth
           if ( cell->GetDiameter() < p->get<double>(CP_name+"/diameter/max") &&
@@ -752,14 +823,14 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
                 {
                   cell->ChangeVolume(volume_rate);
                   // set the phase
-                  cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                  if (!timed_cycle) cell->SetPhase(bdm::BiologicalCell::Phase::G1);
                   //
                   has_grown = true;
                 }
               else
                 ABORT_("an exception is caught");
             }
-          else
+          else if (!timed_cycle)
             {
               if (cell->GetCycleTime() < p->get<int>(CP_name+"/G1/duration"))
                 {
@@ -797,11 +868,13 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
         }
       // check if cell can divide (summetrically)
       bool has_divided = false;
-      if (cell->GetCanDivide())
+      if (!freeze_cap_cycle && cell->GetCanDivide())
       // ++++++++++++++++++++++++++++++++++++++++++++++++++
       // make sure that the cell is the right phase
-      if ( cell->GetPhase() == bdm::BiologicalCell::Phase::Sy &&
-           cell->GetCycleTime() >= p->get<int>(CP_name+"/G1_to_Sy/duration") )
+      if ( (timed_cycle
+            ? cell->GetPhase() == bdm::BiologicalCell::Phase::G2 && cell->DivisionTimerReady()
+            : cell->GetPhase() == bdm::BiologicalCell::Phase::Sy &&
+              cell->GetCycleTime() >= p->get<int>(CP_name+"/G1_to_Sy/duration")) )
         {
           // check if number of cell divisions is below an acceptable upper limit before proceeding
           if ( cell->GetNumberOfDivisions() < p->get<int>(CP_name+"/can_divide/max") &&
@@ -902,8 +975,15 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
                       // since no symmetric (prior to cell transformation) or unsymmetric division
                       // has occurred, then cell divides conventionally
                       cell->Divide(volume_ratio, axis);
-                      // update the phase
-                      cell->SetPhase(bdm::BiologicalCell::Phase::G2);
+                      cell->ResetDivisionTimer();
+                      // Timed cycle: both daughter cells start a fresh G1.
+                      if (timed_cycle)
+                        {
+                          cell->ResetCycleTime();
+                          cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                        }
+                      else
+                        cell->SetPhase(bdm::BiologicalCell::Phase::G2);
                       //
                       has_divided = true;
                       //
@@ -934,8 +1014,15 @@ void bdm::Biology4BiologicalCell_12::Run(bdm::Agent* a)
                       // since no symmetric (prior to cell transformation) or unsymmetric division
                       // has occurred, then cell divides conventionally
                       cell->Divide(volume_ratio, axis);
-                      // update the phase
-                      cell->SetPhase(bdm::BiologicalCell::Phase::G2);
+                      cell->ResetDivisionTimer();
+                      // Timed cycle: both daughter cells start a fresh G1.
+                      if (timed_cycle)
+                        {
+                          cell->ResetCycleTime();
+                          cell->SetPhase(bdm::BiologicalCell::Phase::G1);
+                        }
+                      else
+                        cell->SetPhase(bdm::BiologicalCell::Phase::G2);
                       //
                       has_divided = true;
                       //

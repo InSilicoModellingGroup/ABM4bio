@@ -134,8 +134,7 @@ void save_stats(bdm::Simulation& sim,
           const int CP_ID = ci->first;
           //+const std::string& CP_name = ci->second;
           fout << ", N_cells_pheno_" << CP_ID << "";
-          // by default the necrotic cells have ID equal to zero
-          if (CP_ID) // hence, we ignore taking the stats below
+          // Include phenotype zero for all-cell cycle observation diagnostics.
             {
               fout << ", N_cells_pheno_" << CP_ID << "_Ap";
               fout << ", N_cells_pheno_" << CP_ID << "_G1";
@@ -161,8 +160,7 @@ void save_stats(bdm::Simulation& sim,
       const int CP_ID = ci->first;
       //+const std::string& CP_name = ci->second;
       fout << ',' << n_cell_per_phenotype[CP_ID];
-      // by default the necrotic cells have ID equal to zero
-      if (CP_ID) // hence, we ignore taking the stats below
+      // Include phenotype zero for all-cell cycle observation diagnostics.
         {
           fout << ',' << n_cell_per_phenotype__Ap[CP_ID];
           fout << ',' << n_cell_per_phenotype__G1[CP_ID];
@@ -281,7 +279,7 @@ void read_csv_file(const std::string& fn,
       ABORT_("model parameter \"statistics_interval\" is initialized wrong");
     if (!params.have_parameter<int>("visualization_interval"))
       params.set<int>("visualization_interval") = 1;
-    if (params.get<int>("visualization_interval")<1)
+    if (params.get<int>("visualization_interval")<0)
       ABORT_("model parameter \"visualization_interval\" is initialized wrong");
     //
     if (params.get<double>("max_boundary")<=params.get<double>("min_boundary"))
@@ -689,7 +687,7 @@ void set_bdm_params(bdm::Param* p)
   p->export_visualization = false;
   p->output_dir = params.get<std::string>("output_directory");
   p->remove_output_dir_contents = false;
-  p->visualization_interval = params.get<int>("visualization_interval");
+  p->visualization_interval = std::max(1, params.get<int>("visualization_interval"));
   for (size_t o=0; o<out_obj.size(); o++)
     {
       p->visualize_agents[out_obj[o]] =
@@ -770,7 +768,8 @@ void set_convection(bdm::Simulation& sim, const int time = 0)
           }
         }
         */
-        // ...initialization is complete
+        // Grid coordinates are diagnostic output; suppress in stats-only runs.
+        if (params.get<int>("visualization_interval") > 0) {
         const std::string name = params.get<std::string>("output_directory")
                                + "/diffusion_grid.dat";
         std::ofstream fout(name);
@@ -785,6 +784,7 @@ void set_convection(bdm::Simulation& sim, const int time = 0)
                  << ' ' << points[P][1]
                  << ' ' << points[P][2] << std::endl;
           }
+        }
         //
     }
   //
@@ -2093,6 +2093,7 @@ void reinit_cells(bdm::Simulation& sim,
 inline
 void save_snapshot(bdm::Simulation& sim, const int time = 0)
 {
+  if (params.get<int>("visualization_interval") == 0) return;
   // access BioDynaMo's resource manager
   auto* rm = sim.GetResourceManager();
   //
@@ -3362,7 +3363,7 @@ int simulate(const std::string& fname, const int seed)
   std::ofstream fstat(params.get<std::string>("output_directory")+"/stats.csv");
   save_stats(sim, cells, fstat);
   // activate the BioDynaMo simulation and save initial data
-  save_snapshot(sim);
+  if (params.get<int>("visualization_interval") > 0) save_snapshot(sim);
   // run the BioDynaMo simulation for all time-steps
   std::cout << "Simulation runs..." << std::endl;
   const int n_time = params.get<int>("number_of_time_steps"),
@@ -3381,7 +3382,7 @@ int simulate(const std::string& fname, const int seed)
       // save simulation statistics in a file stream
       if (0==time%stat_step) save_stats(sim, cells, fstat);
       // output data for Paraview visualization
-      if (0==time%viz_step) save_snapshot(sim, time);
+      if (viz_step > 0 && 0==time%viz_step) save_snapshot(sim, time);
       // reset the data for the obstacles in the simulation
       reinit_obstacles(time);
       // reset some data for all cells in the simulation

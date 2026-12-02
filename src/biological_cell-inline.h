@@ -14,6 +14,56 @@
 #define _BIOLOGICAL_CELL_INLINE_H_
 // =============================================================================
 inline
+void bdm::BiologicalCell::AdvanceDivisionTimer()
+{
+  const std::string name = params()->get<std::string>("phenotype_ID/" + std::to_string(GetPhenotype()));
+  const std::string key = name + "/can_divide/doubling_time_h";
+  if (!params()->have_parameter<double>(key) || GetPhase() == Phase::Ap) return;
+  const double dt = params()->get<double>("time_step");
+  // The existing cumulative timing entries specify phase proportions, not
+  // additional clocks: G1 / total, (S_end-G1) / total, remaining / total.
+  const int g1 = params()->get<int>(name + "/G1/duration");
+  const int s_end = params()->get<int>(name + "/G1_to_Sy/duration");
+  const int total = params()->get<int>(name + "/G1_to_Di/duration");
+  ASSERT_(0 < g1 && g1 < s_end && s_end < total,
+          "Timed mechanism 12 requires 0 < G1 < S end < total timing weight");
+  if (division_target_h_ <= 0.0)
+    {
+      const double mean = params()->get<double>(key);
+      const std::string width_key = name + "/can_divide/doubling_time_relative_halfwidth";
+      const double width = params()->have_parameter<double>(width_key)
+                         ? params()->get<double>(width_key) : 0.0;
+      ASSERT_(mean > 0.0 && width >= 0.0 && width < 1.0,
+              "doubling_time_h must be positive and relative halfwidth in [0,1)");
+      division_target_h_ = width > 0.0 ? mean * bdm::Simulation::GetActive()->GetRandom()->Uniform(1.0-width, 1.0+width) : mean;
+      if (division_elapsed_h_ < 0.0)
+        {
+          // Input cycle age is a coordinate on the nominal timing weights.
+          // Map it to this agent's sampled cycle, including initial G2 cells.
+          // The caller has already incremented cycle_time_ for this step.
+          division_elapsed_h_ = std::max(0, GetCycleTime()-1)
+                             * division_target_h_ / total;
+        }
+    }
+  division_elapsed_h_ += dt;
+  const double progress = (division_elapsed_h_ + 1.0e-10) / division_target_h_;
+  if (progress < static_cast<double>(g1) / total)
+    SetPhase(Phase::G1);
+  else if (progress < static_cast<double>(s_end) / total)
+    SetPhase(Phase::Sy);
+  else
+    SetPhase(Phase::G2); // remains here if a division gate delays mitosis
+}
+// -----------------------------------------------------------------------------
+inline
+bool bdm::BiologicalCell::DivisionTimerReady() const
+{
+  const std::string name = params()->get<std::string>("phenotype_ID/" + std::to_string(GetPhenotype()));
+  if (!params()->have_parameter<double>(name + "/can_divide/doubling_time_h")) return true;
+  return division_target_h_ > 0.0 && division_elapsed_h_ + 1.0e-10 >= division_target_h_;
+}
+// =============================================================================
+inline
 void bdm::BiologicalCell::RunRegulatoryNetwork()
 {
   // by design only viable (non-necrotic) cells could have a regulatory network
@@ -1259,11 +1309,22 @@ bool bdm::BiologicalCell::CheckTransformation()
                   this->SetPhenotype(new_phenotype);
                   // increment this index
                   this->IncrementNumberOfTrasformations();
-                  // now reset the age and cell-cycle of the cell
+                  // reset phenotype-age for transition windows; CAP fate chain
+                  // keeps the last cycling phase instead of inventing a G1 return
                   this->SetAge();
-                  this->ResetCycleTime();
-                  // reset the phase
-                  this->SetPhase(bdm::BiologicalCell::Phase::G1);
+                  {
+                    const std::string CP_new_name_tmp =
+                      this->params()->get<std::string>("phenotype_ID/"+std::to_string(this->GetPhenotype()));
+                    const bool preserve_cap_phase =
+                      (CP_name == "alive_CC" && CP_new_name_tmp == "early_apopt_CC") ||
+                      (CP_name == "early_apopt_CC" && CP_new_name_tmp == "late_apopt_CC") ||
+                      (CP_name == "late_apopt_CC" && CP_new_name_tmp == "necrotic");
+                    if (!preserve_cap_phase)
+                      {
+                        this->ResetCycleTime();
+                        this->SetPhase(bdm::BiologicalCell::Phase::G1);
+                      }
+                  }
                   //
                   const std::string CP_new_name = // cell phenotype name
                     this->params()->get<std::string>("phenotype_ID/"+std::to_string(this->GetPhenotype()));

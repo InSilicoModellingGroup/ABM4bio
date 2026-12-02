@@ -59,6 +59,7 @@ public:
             phase_ = BiologicalCell::Phase::I0;
             SetAge(); // ...age cannot be inherited
             ResetCycleTime();
+            ResetDivisionTimer();
             polarize_ = mother->GetPolarization();
             can_apoptose_  = mother->GetCanApoptose();
             can_grow_      = mother->GetCanGrow();
@@ -73,6 +74,10 @@ public:
             n_trasformations_ = 0; // ...index is initialized
             n_protrusions_ = 0; // ...index is initialized
             params_ = mother->params_; // copy parameters pointer...
+            const std::string name = params_->get<std::string>("phenotype_ID/" + std::to_string(phenotype_));
+            if (params_->get<int>(name + "/mechanism_order") == 12 &&
+                params_->have_parameter<double>(name + "/can_divide/doubling_time_h"))
+              phase_ = BiologicalCell::Phase::G1; // both daughters start G1 immediately
             CheckAndFixDiameter(); mother->CheckAndFixDiameter();
             rn_ = mother->rn_; // copy all member data
             rn_.time = 0.0; // ...but reset the time of the regulatory network
@@ -96,6 +101,10 @@ public:
   void SetCycleTime(unsigned int a =0) { cycle_time_ = a; }
   int  GetCycleTime() const { return cycle_time_; }
   void IncrementCycleTime() { cycle_time_ += 1; }
+  // Optional mechanism-12 cycle clock; sampled duration drives all three phases.
+  void AdvanceDivisionTimer();
+  bool DivisionTimerReady() const;
+  void ResetDivisionTimer() { division_target_h_ = 0.0; division_elapsed_h_ = 0.0; }
   //
   void SetPolarization(const bdm::Double3x3& p) { polarize_ = p; }
   const bdm::Double3x3& GetPolarization() const { return polarize_; }
@@ -180,6 +189,8 @@ private:
   BiologicalCell::Phase phase_ = BiologicalCell::Phase::I0;
   // cell age (non-fractional time) and cell-cycle time
   int age_ = 1, cycle_time_ = 0;
+  double division_target_h_ = 0.0;
+  double division_elapsed_h_ = -1.0; // -1: initialize from the input cell phase/age
   // cell polarization axes
   bdm::Double3x3 polarize_ = eye();
   // flags to designate (individual) cell behaviour
