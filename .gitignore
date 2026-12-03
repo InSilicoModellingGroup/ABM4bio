@@ -39,3 +39,14 @@ examples/*/results/*
 # Various uncategorized files
 errors
 
+
+# Calibration outputs belong outside the checkout; protect accidental local runs.
+calibration/**/outputs/
+calibration/**/logs/
+__pycache__/
+*.py[cod]
+.venv/
+*.bak
+*.bak.*
+*~
+calibration/**/*.sqlite3*

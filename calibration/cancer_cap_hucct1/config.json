@@ -1,0 +1,20 @@
+{
+  "initial_agents": 250,
+  "workers": 12,
+  "morris_trajectories": 20,
+  "calibration_trials": 800,
+  "uq_draws": 64,
+  "aleatoric_seeds": 40,
+  "bootstrap_refits": 20,
+  "bootstrap_trials": 120,
+  "simulation_timeout_s": 240,
+  "population_limit": 20000,
+  "previous_run_root": null,
+  "revision": "timed_cycle_hucct1",
+  "fixed_parameters": {
+    "alive_migration_amplitude": 3.0,
+    "early_migration_ratio": 0.3333333333333333,
+    "late_migration_ratio": 0.1
+  },
+  "optuna_jobs": 4
+}

@@ -1,0 +1,36 @@
+Issue priorities — 23 November 2026
+
+1. CYCLE LOGIC — approved and corrected in timed_cycle.
+   a) Correct order: G1 -> S -> G2/M -> division -> both cells G1.
+   b) Diameter growth no longer sets a cell's phase.
+   c) Phase progression does not stop when growth eligibility ends.
+   d) One sampled cycle clock; existing cumulative timing entries define proportions.
+   Scope: timer-enabled mechanism12 (cancer_CAP). Untimed legacy examples retain
+   their previous behaviour. No fate/migration/uptake/input-value changes.
+   Validation: compiled-engine regressions and uncalibrated 72h checks, all four cases.
+
+2. PARAMETER REDUNDANCY / SEARCH SIZE — discuss next; not implemented.
+   Fix the common scale of the three timing weights (only two ratios are independent).
+   Decide which movement/uptake settings to keep fixed, and whether both growth
+   probability and growth rate need fitting. Revisit ranges after cycle correction.
+   Do not delete a biological pathway solely from its previous SA rank.
+
+3. FATE TIMING — not changed.
+   Clarify cell age versus time since treatment versus time in phenotype.
+   Test shared lags / nonlimiting closing windows; use an extra fate time point
+   to distinguish entry into and exit from early/late apoptosis.
+
+4. CHEMISTRY — not changed.
+   Resolve experimental min/max versus between-run uncertainty; investigate
+   actual medium retention/replacement and depletion. Document uptake units.
+   Preserve alive > early > late consumption and movement.
+
+5. OBSERVATION / INITIALIZATION ASSUMPTIONS — not changed.
+   Obtain flow gates/sub-G1 handling and true t0 phase proportions. Keep current
+   all-retained-cell denominator pending evidence; no new biomass model.
+
+Next large SA/calibration/UQ requires the user's decision on the next issue.
+Old archive_legacy_phase fits and report are historical; they are not corrected-model fits.
+Numerical values in input CSV files were not retuned. Existing ### separators
+were preserved. The legacy parameter name postdivision_interval_steps now means
+predivision G2/M relative weight; its renaming/removal belongs to issue2.

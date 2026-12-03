@@ -1,0 +1,35 @@
+{
+  "seed": 1101,
+  "dose_s": 0,
+  "initial_agents": 250,
+  "chemical_units": "uM",
+  "chemistry": {
+    "H2O2": 0.0,
+    "NO2": 0.09738
+  },
+  "phase_counts": [
+    144,
+    22,
+    84
+  ],
+  "phase_prior": [
+    0.5760478716953866,
+    0.08763594017967341,
+    0.33631618812493996
+  ],
+  "phase_age_intervals_steps": {
+    "1": [
+      0,
+      20
+    ],
+    "2": [
+      20,
+      50
+    ],
+    "3": [
+      50,
+      70
+    ]
+  },
+  "note": "Initial G2 label follows the original mechanism-12 convention; no phase code changed"
+}

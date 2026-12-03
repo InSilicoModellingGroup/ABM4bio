@@ -1,5 +1,11 @@
 
-# The ABM4bio project 
+# The ABM4bio project
+
+**SA / Optuna calibration / UQ:** after cloning and building, follow
+[calibration/README.md](calibration/README.md). That folder includes **two
+separate pipelines** — EGI1 (`submit_egi1_full.sh`) and HuCCT1
+(`submit_hucct1_full.sh`) — sharing one env/build, never one joint Optuna job.
+Each uses 250 agents, dt = 0.1 h, and writes under `<repo>_runs/`.
 
 ## What is this code about?
 

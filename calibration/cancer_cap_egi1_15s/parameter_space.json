@@ -1,0 +1,419 @@
+{
+  "factors": [
+    {
+      "name": "early_uptake_ratio",
+      "low": 0.1,
+      "high": 0.8,
+      "kind": "float",
+      "base": 0.5,
+      "csv": [
+        "early_apopt_CC/H2O2/secretion/net_balance",
+        "early_apopt_CC/NO2_/secretion/net_balance"
+      ],
+      "note": "Early uptake magnitude / alive magnitude, shared between the two species."
+    },
+    {
+      "name": "late_uptake_ratio",
+      "low": 0.01,
+      "high": 0.2,
+      "kind": "float",
+      "base": 0.1,
+      "csv": [
+        "late_apopt_CC/H2O2/secretion/net_balance",
+        "late_apopt_CC/NO2_/secretion/net_balance"
+      ],
+      "note": "Late uptake magnitude / early magnitude; strictly positive and small."
+    },
+    {
+      "name": "doubling_time_h",
+      "low": 8.0,
+      "high": 40.0,
+      "kind": "float",
+      "base": 24.0,
+      "csv": [
+        "alive_CC/can_divide/doubling_time_h"
+      ],
+      "note": "Timed cycle: mean sampled total G1+S+G2/M duration before other division gates; not population doubling time."
+    },
+    {
+      "name": "relative_halfwidth",
+      "low": 0.0,
+      "high": 0.5,
+      "kind": "float",
+      "base": 0.2,
+      "csv": [
+        "alive_CC/can_divide/doubling_time_relative_halfwidth"
+      ]
+    },
+    {
+      "name": "g1_steps",
+      "low": 20,
+      "high": 180,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "alive_CC/G1/duration"
+      ],
+      "note": "Timed cycle: G1 weight; G1 fraction=g1/(g1+s_interval+postdivision_interval). Not hours."
+    },
+    {
+      "name": "s_interval_steps",
+      "low": 10,
+      "high": 120,
+      "kind": "int",
+      "base": 30,
+      "csv": [
+        "alive_CC/G1_to_Sy/duration"
+      ],
+      "note": "Timed cycle: S weight; S fraction=s_interval/total. Not an independent time cutoff."
+    },
+    {
+      "name": "postdivision_interval_steps",
+      "low": 10,
+      "high": 240,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "alive_CC/G1_to_Di/duration"
+      ],
+      "note": "Legacy key retained: now PREdivision G2/M weight; fraction=weight/total. No postdivision wait."
+    },
+    {
+      "name": "grow_probability",
+      "low": 0.05,
+      "high": 1.0,
+      "kind": "float",
+      "base": 1.0,
+      "csv": [
+        "alive_CC/can_grow/probability"
+      ]
+    },
+    {
+      "name": "diameter_rate",
+      "low": 0.05,
+      "high": 8.0,
+      "kind": "log",
+      "base": 5.0,
+      "csv": [
+        "alive_CC/can_grow/diameter_rate"
+      ]
+    },
+    {
+      "name": "divide_probability",
+      "low": 0.02,
+      "high": 1.0,
+      "kind": "log",
+      "base": 1.0,
+      "csv": [
+        "alive_CC/can_divide/probability"
+      ]
+    },
+    {
+      "name": "h_uptake_per_step",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.001,
+      "csv": [
+        "alive_CC/H2O2/secretion/net_balance"
+      ],
+      "note": "positive magnitude, written negative; uM per cell per step at grid location"
+    },
+    {
+      "name": "n_uptake_per_step",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.001,
+      "csv": [
+        "alive_CC/NO2_/secretion/net_balance"
+      ],
+      "note": "positive magnitude, written negative; uM per cell per step at grid location"
+    },
+    {
+      "name": "alive_h_threshold_uM",
+      "low": 0.01,
+      "high": 36.0032219016,
+      "kind": "float",
+      "base": 0.8,
+      "csv": [
+        "alive_CC/can_transform/H2O2/threshold"
+      ]
+    },
+    {
+      "name": "alive_h_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.01,
+      "csv": [
+        "alive_CC/can_transform/H2O2/probability"
+      ],
+      "retain_for_calibration": true
+    },
+    {
+      "name": "alive_h_open_steps",
+      "low": 0,
+      "high": 240,
+      "kind": "int",
+      "base": 50,
+      "csv": [
+        "alive_CC/can_transform/H2O2/time_window_open"
+      ]
+    },
+    {
+      "name": "alive_h_window_steps",
+      "low": 40,
+      "high": 720,
+      "kind": "int",
+      "base": 720,
+      "csv": [
+        "alive_CC/can_transform/H2O2/time_window_close"
+      ],
+      "note": "close = open + window, measured in cell age steps, as in original mechanism"
+    },
+    {
+      "name": "alive_n_threshold_uM",
+      "low": 0.01,
+      "high": 30.994847999999998,
+      "kind": "float",
+      "base": 0.8,
+      "csv": [
+        "alive_CC/can_transform/NO2_/threshold"
+      ]
+    },
+    {
+      "name": "alive_n_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.01,
+      "csv": [
+        "alive_CC/can_transform/NO2_/probability"
+      ],
+      "retain_for_calibration": true
+    },
+    {
+      "name": "alive_n_open_steps",
+      "low": 0,
+      "high": 240,
+      "kind": "int",
+      "base": 50,
+      "csv": [
+        "alive_CC/can_transform/NO2_/time_window_open"
+      ]
+    },
+    {
+      "name": "alive_n_window_steps",
+      "low": 40,
+      "high": 720,
+      "kind": "int",
+      "base": 720,
+      "csv": [
+        "alive_CC/can_transform/NO2_/time_window_close"
+      ],
+      "note": "close = open + window, measured in cell age steps, as in original mechanism"
+    },
+    {
+      "name": "early_h_threshold_uM",
+      "low": 0.01,
+      "high": 36.0032219016,
+      "kind": "float",
+      "base": 0.8,
+      "csv": [
+        "early_apopt_CC/can_transform/H2O2/threshold"
+      ]
+    },
+    {
+      "name": "early_h_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.01,
+      "csv": [
+        "early_apopt_CC/can_transform/H2O2/probability"
+      ],
+      "retain_for_calibration": true
+    },
+    {
+      "name": "early_h_open_steps",
+      "low": 0,
+      "high": 240,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "early_apopt_CC/can_transform/H2O2/time_window_open"
+      ]
+    },
+    {
+      "name": "early_h_window_steps",
+      "low": 40,
+      "high": 720,
+      "kind": "int",
+      "base": 720,
+      "csv": [
+        "early_apopt_CC/can_transform/H2O2/time_window_close"
+      ],
+      "note": "close = open + window, measured in cell age steps, as in original mechanism"
+    },
+    {
+      "name": "early_n_threshold_uM",
+      "low": 0.01,
+      "high": 30.994847999999998,
+      "kind": "float",
+      "base": 0.8,
+      "csv": [
+        "early_apopt_CC/can_transform/NO2_/threshold"
+      ]
+    },
+    {
+      "name": "early_n_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.01,
+      "csv": [
+        "early_apopt_CC/can_transform/NO2_/probability"
+      ],
+      "retain_for_calibration": true
+    },
+    {
+      "name": "early_n_open_steps",
+      "low": 0,
+      "high": 240,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "early_apopt_CC/can_transform/NO2_/time_window_open"
+      ]
+    },
+    {
+      "name": "early_n_window_steps",
+      "low": 40,
+      "high": 720,
+      "kind": "int",
+      "base": 720,
+      "csv": [
+        "early_apopt_CC/can_transform/NO2_/time_window_close"
+      ],
+      "note": "close = open + window, measured in cell age steps, as in original mechanism"
+    },
+    {
+      "name": "late_h_threshold_uM",
+      "low": 0.01,
+      "high": 36.0032219016,
+      "kind": "float",
+      "base": 0.8,
+      "csv": [
+        "late_apopt_CC/can_transform/H2O2/threshold"
+      ]
+    },
+    {
+      "name": "late_h_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.01,
+      "csv": [
+        "late_apopt_CC/can_transform/H2O2/probability"
+      ],
+      "retain_for_calibration": true
+    },
+    {
+      "name": "late_h_open_steps",
+      "low": 0,
+      "high": 240,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "late_apopt_CC/can_transform/H2O2/time_window_open"
+      ]
+    },
+    {
+      "name": "late_h_window_steps",
+      "low": 40,
+      "high": 720,
+      "kind": "int",
+      "base": 720,
+      "csv": [
+        "late_apopt_CC/can_transform/H2O2/time_window_close"
+      ],
+      "note": "close = open + window, measured in cell age steps, as in original mechanism"
+    },
+    {
+      "name": "late_n_threshold_uM",
+      "low": 0.01,
+      "high": 30.994847999999998,
+      "kind": "float",
+      "base": 0.8,
+      "csv": [
+        "late_apopt_CC/can_transform/NO2_/threshold"
+      ]
+    },
+    {
+      "name": "late_n_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.01,
+      "csv": [
+        "late_apopt_CC/can_transform/NO2_/probability"
+      ],
+      "retain_for_calibration": true
+    },
+    {
+      "name": "late_n_open_steps",
+      "low": 0,
+      "high": 240,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "late_apopt_CC/can_transform/NO2_/time_window_open"
+      ]
+    },
+    {
+      "name": "late_n_window_steps",
+      "low": 40,
+      "high": 720,
+      "kind": "int",
+      "base": 720,
+      "csv": [
+        "late_apopt_CC/can_transform/NO2_/time_window_close"
+      ],
+      "note": "close = open + window, measured in cell age steps, as in original mechanism"
+    },
+    {
+      "name": "alive_spontaneous_probability",
+      "low": 1e-06,
+      "high": 0.005,
+      "kind": "log",
+      "base": 0.0003,
+      "csv": [
+        "alive_CC/can_transform/spontaneous/probability"
+      ],
+      "note": "Basal alive\u2192early per step; chemistry-independent; required for untreated fate"
+    },
+    {
+      "name": "early_spontaneous_probability",
+      "low": 1e-06,
+      "high": 0.05,
+      "kind": "log",
+      "base": 0.002,
+      "csv": [
+        "early_apopt_CC/can_transform/spontaneous/probability"
+      ],
+      "note": "Basal early\u2192late per step; chemistry-independent"
+    },
+    {
+      "name": "late_spontaneous_probability",
+      "low": 1e-07,
+      "high": 0.005,
+      "kind": "log",
+      "base": 5e-05,
+      "csv": [
+        "late_apopt_CC/can_transform/spontaneous/probability"
+      ],
+      "note": "Basal late\u2192necrotic per step; chemistry-independent"
+    }
+  ]
+}

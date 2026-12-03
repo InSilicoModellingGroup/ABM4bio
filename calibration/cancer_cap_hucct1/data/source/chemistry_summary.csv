@@ -1,0 +1,17 @@
+species,activation_duration_s,mean_uM,sd_uM,sem_uM,n,source_mean_uM,medium_volume_uL,cell_line,time_after_activation_h,cell_contact_duration_h,status
+H2O2,0,0.0,0.0,0.0,5,0.0,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,15,30.002684918,12.54416254593982,5.609920034705652,5,30.002684918,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,30,54.287360281999995,14.187095484156924,6.3446619811710345,5,54.287360281999995,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,60,92.399465444,16.012583040471135,7.1610448347707445,5,92.399465444,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,120,155.3913529,21.354073832959592,9.549832137409426,5,155.3913529,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,180,209.31793675999998,35.39582877266105,15.82949585112261,5,209.31793675999998,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,240,333.22715352000006,42.63166892467801,19.065461941969076,5,333.22715352000006,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+H2O2,300,416.42607974000003,73.46621136585412,32.855088532683496,5,416.42607974000003,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,0,0.09738,0.12341556627913676,0.05519311913635611,5,0.09738,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,15,25.82904,6.160942618869291,2.755257300253463,5,25.82904,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,30,52.47711999999999,7.683439346542666,3.4361385359731926,5,52.47711999999999,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,60,101.47646,16.654043651107674,7.44791474082511,5,101.47646,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,120,201.0675,25.303596559679015,11.316112396534418,5,201.0675,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,180,217.24478,64.73464775540994,28.95021457612016,5,217.24478,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,240,463.29322,59.57597790143274,26.643187282725776,5,463.29322,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration
+NO2,300,517.2154,88.24292522941995,39.46343586928285,5,517.2154,700,not_assigned,,,later_stage_forcing; medium_activation_time_is_not_cell_exposure_duration

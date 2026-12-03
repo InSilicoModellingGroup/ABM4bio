@@ -1,0 +1,429 @@
+{
+  "cell_line": "EGI1",
+  "activation_duration_s": 60,
+  "condition": "60s",
+  "label": "1 min CAP",
+  "revision": "marion_replicates_phase_preservation",
+  "target": {
+    "cycle24": {
+      "mean": [
+        0.3717929656737537,
+        0.04645919753793961,
+        0.5817478367883067
+      ],
+      "sd": [
+        0.04503092285019902,
+        0.00617572523917006,
+        0.0389388058539383
+      ],
+      "n": 3,
+      "labels": [
+        "G0/G1",
+        "S",
+        "G2/M"
+      ],
+      "replicates": [
+        [
+          0.3319959879638917,
+          0.05115346038114343,
+          0.6168505516549648
+        ],
+        [
+          0.36270983213429253,
+          0.04876099120703437,
+          0.5885291766586731
+        ],
+        [
+          0.4206730769230769,
+          0.039463141025641024,
+          0.539863782051282
+        ]
+      ],
+      "raw_replicates_percent": [
+        [
+          33.1,
+          5.1,
+          61.5
+        ],
+        [
+          36.3,
+          4.88,
+          58.9
+        ],
+        [
+          42,
+          3.94,
+          53.9
+        ]
+      ],
+      "raw_percent": [
+        37.13333333333333,
+        4.64,
+        58.1
+      ],
+      "raw_sd_pp": [
+        4.508140784551136,
+        0.6161168720299743,
+        3.862641583165594
+      ],
+      "included_cells": [
+        [
+          "B467",
+          "J467",
+          "F467"
+        ],
+        [
+          "C467",
+          "K467",
+          "G467"
+        ],
+        [
+          "D467",
+          "L467",
+          "H467"
+        ]
+      ],
+      "excluded": [],
+      "row": 467,
+      "normalization": "each included replicate closed to one before mean and sample SD"
+    },
+    "fate48": {
+      "mean": [
+        0.831468377400141,
+        0.05722153421839226,
+        0.10404469464764333,
+        0.007265393733823352
+      ],
+      "sd": [
+        0.04201013333909691,
+        0.02262019430340823,
+        0.02002530217673366,
+        0.003424350977010186
+      ],
+      "n": 3,
+      "labels": [
+        "alive",
+        "early",
+        "late",
+        "necrotic"
+      ],
+      "replicates": [
+        [
+          0.783921607839216,
+          0.0832916708329167,
+          0.125987401259874,
+          0.006799320067993201
+        ],
+        [
+          0.8469153084691531,
+          0.04279572042795721,
+          0.0993900609939006,
+          0.010898910108989102
+        ],
+        [
+          0.8635682158920539,
+          0.04557721139430284,
+          0.0867566216891554,
+          0.004097951024487755
+        ]
+      ],
+      "raw_replicates_percent": [
+        [
+          78.4,
+          8.33,
+          12.6,
+          0.68
+        ],
+        [
+          84.7,
+          4.28,
+          9.94,
+          1.09
+        ],
+        [
+          86.4,
+          4.56,
+          8.68,
+          0.41
+        ]
+      ],
+      "raw_percent": [
+        83.16666666666667,
+        5.723333333333333,
+        10.406666666666666,
+        0.7266666666666667
+      ],
+      "raw_sd_pp": [
+        4.214656965084267,
+        2.261776587847114,
+        2.00123295328988,
+        0.34239353576452547
+      ],
+      "included_cells": [
+        [
+          "C505",
+          "G505",
+          "K505",
+          "O505"
+        ],
+        [
+          "D505",
+          "H505",
+          "L505",
+          "P505"
+        ],
+        [
+          "E505",
+          "I505",
+          "M505",
+          "Q505"
+        ]
+      ],
+      "excluded": [
+        {
+          "replicate": 1,
+          "cells": [
+            "B505",
+            "F505",
+            "J505",
+            "N505"
+          ],
+          "values": [
+            "47,3*",
+            "10,2*",
+            "41,2*",
+            "1,36*"
+          ],
+          "reason": "starred: excluded by experimentalist"
+        }
+      ],
+      "row": 505,
+      "normalization": "each included replicate closed to one before mean and sample SD"
+    },
+    "od24": {
+      "mean": 1.7707246068093867,
+      "sd": 0.8031361948268846,
+      "n": 4,
+      "raw_replicates": [
+        0.17285,
+        0.37905,
+        0.47709999999999997,
+        0.21789999999999998
+      ],
+      "raw_mean": 0.311725,
+      "raw_sd": 0.14138710749805536,
+      "replicates": [
+        0.9818582028615046,
+        2.153157950793482,
+        2.71012177370682,
+        1.237760499875741
+      ],
+      "included_cells": [
+        "B54",
+        "C54",
+        "D54",
+        "E54"
+      ],
+      "excluded": [],
+      "row": 54,
+      "normalization": "ratio of means; sample SD conditional on common baseline mean"
+    },
+    "od48": {
+      "mean": 3.491248624276636,
+      "sd": 1.576674119148978,
+      "n": 4,
+      "raw_replicates": [
+        0.36415,
+        0.68845,
+        0.97435,
+        0.4315
+      ],
+      "raw_mean": 0.6146125,
+      "raw_sd": 0.27756362446293287,
+      "replicates": [
+        2.0685198991727907,
+        3.9106756133063514,
+        5.53470373131679,
+        2.4510952533106116
+      ],
+      "included_cells": [
+        "B55",
+        "C55",
+        "D55",
+        "E55"
+      ],
+      "excluded": [],
+      "row": 55,
+      "normalization": "ratio of means; sample SD conditional on common baseline mean"
+    },
+    "od72": {
+      "mean": 6.059123573685519,
+      "sd": 0.7891011169819393,
+      "n": 4,
+      "raw_replicates": [
+        0.8947833350000001,
+        1.2199499974999999,
+        1.1243500100000001,
+        1.0276
+      ],
+      "raw_mean": 1.066670835625,
+      "raw_sd": 0.13891631976268928,
+      "replicates": [
+        5.082732758192211,
+        6.9298114673199125,
+        6.3867647104767995,
+        5.8371853587531515
+      ],
+      "included_cells": [
+        "B56",
+        "C56",
+        "D56",
+        "E56"
+      ],
+      "excluded": [],
+      "row": 56,
+      "normalization": "ratio of means; sample SD conditional on common baseline mean"
+    }
+  },
+  "chemistry": {
+    "H2O2": {
+      "mean_uM": 92.399465444,
+      "sd_uM": 16.012583040471135,
+      "n": 5.0
+    },
+    "NO2": {
+      "mean_uM": 101.47646,
+      "sd_uM": 16.654043651107674,
+      "n": 5.0
+    }
+  },
+  "baseline_od": {
+    "mean": 0.17604375,
+    "sd": 0.06082026243709138,
+    "n": 4,
+    "raw_replicates": [
+      0.121175,
+      0.1879,
+      0.25680000000000003,
+      0.13829999999999998
+    ],
+    "cells": [
+      "B35",
+      "C35",
+      "D35",
+      "E35"
+    ]
+  },
+  "initial_phase_prior": {
+    "mean": [
+      0.5760478716953866,
+      0.08763594017967341,
+      0.33631618812493996
+    ],
+    "sd": [
+      0.02759825377949899,
+      0.011419143969158205,
+      0.03821890338680817
+    ],
+    "n": 3,
+    "labels": [
+      "G0/G1",
+      "S",
+      "G2/M"
+    ],
+    "replicates": [
+      [
+        0.5467266366816591,
+        0.07446276861569215,
+        0.3788105947026486
+      ],
+      [
+        0.5798981934324783,
+        0.0947200319393153,
+        0.32538177462820644
+      ],
+      [
+        0.6015187849720224,
+        0.0937250199840128,
+        0.30475619504396484
+      ]
+    ],
+    "raw_replicates_percent": [
+      [
+        54.7,
+        7.45,
+        37.9
+      ],
+      [
+        58.1,
+        9.49,
+        32.6
+      ],
+      [
+        60.2,
+        9.38,
+        30.5
+      ]
+    ],
+    "raw_percent": [
+      57.666666666666664,
+      8.773333333333333,
+      33.666666666666664
+    ],
+    "raw_sd_pp": [
+      2.775487945088815,
+      1.1473592869425575,
+      3.8135722535876155
+    ],
+    "included_cells": [
+      [
+        "B465",
+        "J465",
+        "F465"
+      ],
+      [
+        "C465",
+        "K465",
+        "G465"
+      ],
+      [
+        "D465",
+        "L465",
+        "H465"
+      ]
+    ],
+    "excluded": [],
+    "row": 465,
+    "normalization": "each included replicate closed to one before mean and sample SD"
+  },
+  "objective": {
+    "cycle_weight": 1.0,
+    "fate_weight": 1.0,
+    "od_weight": 1.0
+  },
+  "provenance": {
+    "workbook": "source/CCA_PDAC_100_Agent_Integrated_Flow_OD.xlsx",
+    "sheet": "All Data + 100 Agents",
+    "sha256": "b0bab506f547aac7e8e939e90e0539a76c2a6fe360b43e96123e80a58d1fac51",
+    "chemistry_file": "source/chemistry_summary.csv",
+    "chemistry_sha256": "bb7bb1153d790c0c01e3799a24d76912c098fdc65f7f12ad311c89352cacbb62",
+    "experimentalist_clarification": "2026-11-20: recalculate raw replicates; exclude stars; cycle likely includes dead cells, gate uncertain",
+    "cycle_gate": "all retained phenotypes assumed; alive-only diagnostic also exported",
+    "phase_limitation": "CAP fate transitions preserve and freeze the last cycling phase; not a DNA-fragmentation model; G2 remains a postdivision label",
+    "control_fate": null,
+    "od": "crystal violet confirmed by experimentalist; total retained count used as a simple equal-contribution proxy; no biomass model",
+    "chemistry_assumption": "medium activation measurements used as post-CAP residuals"
+  },
+  "protocol": {
+    "t0": "immediately after CAP jet removal",
+    "dt_h": 0.1,
+    "steps": 720,
+    "statistics_interval": 1,
+    "n0": 250,
+    "chemical_units": "uM",
+    "cycle_denominator": "all four phenotypes",
+    "fate_denominator": "all four phenotypes",
+    "od_proxy": "total",
+    "phase_policy": "preserve_at_apoptosis_entry"
+  }
+}

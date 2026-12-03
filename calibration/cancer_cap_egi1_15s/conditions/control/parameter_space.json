@@ -1,0 +1,88 @@
+{
+  "factors": [
+    {
+      "name": "doubling_time_h",
+      "low": 8.0,
+      "high": 40.0,
+      "kind": "float",
+      "base": 24.0,
+      "csv": [
+        "alive_CC/can_divide/doubling_time_h"
+      ],
+      "note": "Timed cycle: mean sampled total G1+S+G2/M duration before other division gates; not population doubling time."
+    },
+    {
+      "name": "relative_halfwidth",
+      "low": 0.0,
+      "high": 0.5,
+      "kind": "float",
+      "base": 0.2,
+      "csv": [
+        "alive_CC/can_divide/doubling_time_relative_halfwidth"
+      ]
+    },
+    {
+      "name": "g1_steps",
+      "low": 20,
+      "high": 180,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "alive_CC/G1/duration"
+      ],
+      "note": "Timed cycle: G1 weight; G1 fraction=g1/(g1+s_interval+postdivision_interval). Not hours."
+    },
+    {
+      "name": "s_interval_steps",
+      "low": 10,
+      "high": 120,
+      "kind": "int",
+      "base": 30,
+      "csv": [
+        "alive_CC/G1_to_Sy/duration"
+      ],
+      "note": "Timed cycle: S weight; S fraction=s_interval/total. Not an independent time cutoff."
+    },
+    {
+      "name": "postdivision_interval_steps",
+      "low": 10,
+      "high": 240,
+      "kind": "int",
+      "base": 20,
+      "csv": [
+        "alive_CC/G1_to_Di/duration"
+      ],
+      "note": "Legacy key retained: now PREdivision G2/M weight; fraction=weight/total. No postdivision wait."
+    },
+    {
+      "name": "grow_probability",
+      "low": 0.05,
+      "high": 1.0,
+      "kind": "float",
+      "base": 1.0,
+      "csv": [
+        "alive_CC/can_grow/probability"
+      ]
+    },
+    {
+      "name": "diameter_rate",
+      "low": 0.05,
+      "high": 8.0,
+      "kind": "log",
+      "base": 5.0,
+      "csv": [
+        "alive_CC/can_grow/diameter_rate"
+      ]
+    },
+    {
+      "name": "divide_probability",
+      "low": 0.02,
+      "high": 1.0,
+      "kind": "log",
+      "base": 1.0,
+      "csv": [
+        "alive_CC/can_divide/probability"
+      ]
+    }
+  ]
+}

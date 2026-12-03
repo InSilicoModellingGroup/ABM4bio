@@ -1,0 +1,22 @@
+{
+  "control": {
+    "dose_s": 0,
+    "label": "Untreated control",
+    "fate_weight": 1.0
+  },
+  "60s": {
+    "dose_s": 60,
+    "label": "1 min CAP",
+    "fate_weight": 1.0
+  },
+  "240s": {
+    "dose_s": 240,
+    "label": "4 min CAP",
+    "fate_weight": 1.0
+  },
+  "15s": {
+    "dose_s": 15,
+    "label": "15 s CAP",
+    "fate_weight": 1.0
+  }
+}
