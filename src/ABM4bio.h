@@ -378,8 +378,9 @@ void read_csv_file(const std::string& fn,
       if (!params.have_parameter<double>("max_vessel_length"))
         params.set<double>("max_vessel_length") = 100.0;
     }
-  // biochemical (cues) and cell phenotypes identifiction
-  if ( true )
+  //
+  // identifiction of the biochemical (cues) involved in the simulation
+  if ( params.have_parameter<std::string>("diffusion_grid/biochemicals") )
     {
       std::stringstream ss(params.get<std::string>("diffusion_grid/biochemicals"));
       //
@@ -391,8 +392,11 @@ void read_csv_file(const std::string& fn,
           biochem.push_back( name );
         }
     }
+  else
+    ABORT_("parameter \""+params.get<std::string>("diffusion_grid/biochemicals")+"\" is missing");
   //
-  if ( true )
+  // identifiction of the cell phenotypes involved in the simulation
+  if ( params.have_parameter<std::string>("cell/phenotypes") )
     {
       std::stringstream ss(params.get<std::string>("cell/phenotypes"));
       //
@@ -405,6 +409,9 @@ void read_csv_file(const std::string& fn,
           cells.insert( std::make_pair(ID, name) );
         }
     }
+  else
+    ABORT_("parameter \""+params.get<std::string>("cell/phenotypes")+"\" is missing");
+  //
   // iterate for all cell phenotypes
   for ( std::map<int, std::string>::const_iterator
         ci=cells.begin(); ci!=cells.end(); ci++ )
