@@ -899,9 +899,14 @@ void init_biochemicals(bdm::Simulation& sim,
         else if ( BC_name == "bFGF" ) bc = Biochemical::bFGF;
         // cancer-related biochemical cues
         else if ( BC_name == "TNF"  ) bc = Biochemical::TNF;
+        else if ( BC_name == "IL1a" ) bc = Biochemical::IL1a;
+        else if ( BC_name == "IL1b" ) bc = Biochemical::IL1b;
         else if ( BC_name == "IL4"  ) bc = Biochemical::IL4;
         else if ( BC_name == "IL10" ) bc = Biochemical::IL10;
+        else if ( BC_name == "IL16" ) bc = Biochemical::IL16;
+        else if ( BC_name == "IL18" ) bc = Biochemical::IL18;
         else if ( BC_name == "IFNG" ) bc = Biochemical::IFNG;
+        else if ( BC_name == "IGF1" ) bc = Biochemical::IGF1;
         // neuron-related biochemical cues
         else if ( BC_name == "NGF"  ) bc = Biochemical::NGF;
         else if ( BC_name == "BDNF" ) bc = Biochemical::BDNF;
@@ -909,6 +914,36 @@ void init_biochemicals(bdm::Simulation& sim,
         else if ( BC_name == "Drug_1" ) bc = Biochemical::Drug_1;
         else if ( BC_name == "Drug_2" ) bc = Biochemical::Drug_2;
         else if ( BC_name == "Drug_3" ) bc = Biochemical::Drug_3;
+        // multiple myeloma cues
+        else if ( BC_name == "ADM"    ) bc = Biochemical::ADM;
+        else if ( BC_name == "ANXA1"  ) bc = Biochemical::ANXA1;
+        else if ( BC_name == "BAG6"   ) bc = Biochemical::BAG6;
+        else if ( BC_name == "BTLA"   ) bc = Biochemical::BTLA;
+        else if ( BC_name == "CCL3"   ) bc = Biochemical::CCL3;
+        else if ( BC_name == "CCL5"   ) bc = Biochemical::CCL5;
+        else if ( BC_name == "CD40LG" ) bc = Biochemical::CD40LG;
+        else if ( BC_name == "CD257"  ) bc = Biochemical::CD257;
+        else if ( BC_name == "CSF1"   ) bc = Biochemical::CSF1;
+        else if ( BC_name == "CTSG"   ) bc = Biochemical::CTSG;
+        else if ( BC_name == "CXCL16" ) bc = Biochemical::CXCL16;
+        else if ( BC_name == "FLT3LG" ) bc = Biochemical::FLT3LG;
+        else if ( BC_name == "GAS6"   ) bc = Biochemical::GAS6;
+        else if ( BC_name == "GRN"    ) bc = Biochemical::GRN;
+        else if ( BC_name == "GZMA"   ) bc = Biochemical::GZMA;
+        else if ( BC_name == "LGALS9" ) bc = Biochemical::LGALS9;
+        else if ( BC_name == "MDK"    ) bc = Biochemical::MDK;
+        else if ( BC_name == "MIF"    ) bc = Biochemical::MIF;
+        else if ( BC_name == "NAMPT"  ) bc = Biochemical::NAMPT;
+        else if ( BC_name == "NMU"    ) bc = Biochemical::NMU;
+        else if ( BC_name == "PF4"    ) bc = Biochemical::PF4;
+        else if ( BC_name == "PF4V1"  ) bc = Biochemical::PF4V1;
+        else if ( BC_name == "RETN"   ) bc = Biochemical::RETN;
+        else if ( BC_name == "XCL1"   ) bc = Biochemical::XCL1;
+        else if ( BC_name == "XCL2"   ) bc = Biochemical::XCL2;
+        else if ( BC_name == "TNFSF4" ) bc = Biochemical::TNFSF4;
+        else if ( BC_name == "TNFSF8" ) bc = Biochemical::TNFSF8;
+        else if ( BC_name == "TNFSF13") bc = Biochemical::TNFSF13;
+        else if ( BC_name == "TNFSF14") bc = Biochemical::TNFSF14;
         // extracellular matrix (volume ratio / density)
         else if ( BC_name == "ECM" ) bc = Biochemical::ECM;
         // ...and exception is caught
