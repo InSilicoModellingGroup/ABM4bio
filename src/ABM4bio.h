@@ -870,76 +870,29 @@ void init_biochemicals(bdm::Simulation& sim,
   for (unsigned int icue=0; icue<biochem.size(); icue++)
     {
       const std::string& BC_name = biochem[icue];
-      //
-      Biochemical bc(Biochemical::N_A);
-      // distinguish below for the kind of biochemical cue involved...
-      {
-        // radiation (not considered a biochemical cue!)
-        if      ( BC_name == "RAD" ) bc = Biochemical::RAD;
-        // fundamental biochemical cues
-        else if ( BC_name == "OH_"  ) bc = Biochemical::OH_;
-        else if ( BC_name == "O2"   ) bc = Biochemical::O2;
-        else if ( BC_name == "O3"   ) bc = Biochemical::O3;
-        else if ( BC_name == "H2O"  ) bc = Biochemical::H2O;
-        else if ( BC_name == "H2O2" ) bc = Biochemical::H2O2;
-        else if ( BC_name == "N2"   ) bc = Biochemical::N2;
-        else if ( BC_name == "NO_"  ) bc = Biochemical::NO_;
-        else if ( BC_name == "NO2"  ) bc = Biochemical::NO2;
-        else if ( BC_name == "NO3"  ) bc = Biochemical::NO3;
-        else if ( BC_name == "Gluc" ) bc = Biochemical::Gluc;
-        // epidermal-/vessel-related biochemical cues
-        else if ( BC_name == "VEGF" ) bc = Biochemical::VEGF;
-        else if ( BC_name == "PDGF" ) bc = Biochemical::PDGF;
-        else if ( BC_name == "PlGF" ) bc = Biochemical::PlGF;
-        else if ( BC_name == "Ang1" ) bc = Biochemical::Ang1;
-        else if ( BC_name == "Ang2" ) bc = Biochemical::Ang2;
-        else if ( BC_name == "EGF"  ) bc = Biochemical::EGF;
-        else if ( BC_name == "TGFa" ) bc = Biochemical::TGFa;
-        else if ( BC_name == "TGFb" ) bc = Biochemical::TGFb;
-        else if ( BC_name == "bFGF" ) bc = Biochemical::bFGF;
-        // cancer-related biochemical cues
-        else if ( BC_name == "TNF"  ) bc = Biochemical::TNF;
-        else if ( BC_name == "IL4"  ) bc = Biochemical::IL4;
-        else if ( BC_name == "IL10" ) bc = Biochemical::IL10;
-        else if ( BC_name == "IFNG" ) bc = Biochemical::IFNG;
-        // neuron-related biochemical cues
-        else if ( BC_name == "NGF"  ) bc = Biochemical::NGF;
-        else if ( BC_name == "BDNF" ) bc = Biochemical::BDNF;
-        // drugs
-        else if ( BC_name == "Drug_1" ) bc = Biochemical::Drug_1;
-        else if ( BC_name == "Drug_2" ) bc = Biochemical::Drug_2;
-        else if ( BC_name == "Drug_3" ) bc = Biochemical::Drug_3;
-        // extracellular matrix (volume ratio / density)
-        else if ( BC_name == "ECM" ) bc = Biochemical::ECM;
-        // ...and exception is caught
-        else
-          ABORT_("unrecognized type \""+BC_name+"\" of a biochemical");
-      }
-      //
-      const int sr = params.get<int>("diffusion_grid/spatial_resolution");
       // sanity checks
-      ASSERT_(sr>=10,"spatial resolution for diffusion grid is erroneous");
-      ASSERT_(sr%2==0,"spatial resolution for diffusion grid must be an even number");
-      //
+      ASSERT_(params.get<int>("diffusion_grid/spatial_resolution")>=10,
+              "spatial resolution for diffusion grid is erroneous");
+      ASSERT_(params.get<int>("diffusion_grid/spatial_resolution")%2==0,
+              "spatial resolution for diffusion grid must be an even number");
       // check which parameters haven't been loaded and set default values
       if (!params.have_parameter<double>(BC_name+"/diffusion_coefficient"))
         params.set<double>(BC_name+"/diffusion_coefficient") = 0.0;
       if (!params.have_parameter<double>(BC_name+"/dissipation_coefficient"))
         params.set<double>(BC_name+"/dissipation_coefficient") = 0.0;
       //
-      // diffusion (rate) and dissipation (rate) coefficient
-      double dc =0.0, mu =0.0;
-      if ( Biochemical::RAD != bc )
-        {
-          dc = params.get<double>(BC_name+"/diffusion_coefficient");
-          mu = params.get<double>(BC_name+"/dissipation_coefficient");
-        }
       // insert this biochemical (cue) in the BioDynaMo simulation
-      bdm::ModelInitializer::DefineSubstance(bc, BC_name, dc, mu, sr);
+      bdm::ModelInitializer::DefineSubstance(icue, BC_name,
+                                             params.get<double>(BC_name+"/diffusion_coefficient"),
+                                             params.get<double>(BC_name+"/dissipation_coefficient"),
+                                             params.get<int>("diffusion_grid/spatial_resolution"));
       //
       // access the BioDynaMo diffusion grid
       auto* dg = rm->GetDiffusionGrid(BC_name);
       dg->Initialize();
+      // access the space data of the simulation domain
+      const std::array<int32_t,3> grid_sz = dg->GetGridSize();
+      const std::array<int32_t,2> bounds = sim.GetEnvironment()->GetDimensionThresholds();
       //
       // set the lower and upper threshold for the diffusion grid value range
       if (params.have_parameter<double>(BC_name+"/threshold/min"))
@@ -949,20 +902,17 @@ void init_biochemicals(bdm::Simulation& sim,
       //
       // print-out the diffusion grid properties
       if ( false )
-      if (0==icue)
+      if ( 0==icue )
         {
           std::cout << "Simulation reaction-diffusion domain..." << std::endl;
           std::cout << "Number_of_Boxes=" << dg->GetNumBoxes() << "; ";
-          std::cout << "Grid_Size[0]=" << dg->GetGridSize()[0] << "; ";
-          std::cout << "Grid_Size[1]=" << dg->GetGridSize()[1] << "; ";
-          std::cout << "Grid_Size[2]=" << dg->GetGridSize()[2] << "; ";
+          std::cout << "Grid_Size=" << grid_sz[0] << "^3; ";
           std::cout << "Resolution=" << dg->GetResolution() << "; ";
           std::cout << "Box_Length=" << dg->GetBoxLength() << "; ";
           std::cout << "Box_Volume=" << dg->GetBoxVolume() << "; ";
-          auto bounds = sim.GetEnvironment()->GetDimensionThresholds();
           std::cout << "Bounds[0]=" << bounds[0] << "; ";
           std::cout << "Bounds[1]=" << bounds[1] << "; ";
-          std::cout << "Delta=" << (bounds[1]-bounds[0])/(dg->GetGridSize()[0]-1.0) << "; ";
+          std::cout << "Delta=" << (bounds[1]-bounds[0])/(grid_sz[0]-1.0) << "; ";
           std::cout << "Lower_Threshold=" << dg->GetLowerThreshold() << "; ";
           std::cout << "Upper_Threshold=" << dg->GetUpperThreshold() << "; ";
           std::cout << std::endl;
