@@ -484,6 +484,24 @@ void read_csv_file(const std::string& fn,
     }
   // produce a pointer to parameter of the simulation io-flux surfaces object
   params.set<SimulationIOFlux*>("simulation_io_flux") = &io_flux;
+  //
+  // do some very important parameters initialization!!!
+  params.set<std::vector<std::string>>("substances") = biochem;
+  params.set<int>("N_biochemicals") = biochem.size();
+  params.set<int>("N_phenotypes") = cells.size();
+  params.set<int>("N_vessel_IDs") = 0;
+  //
+  // copy the input file into the results directory
+  const std::string cmd = "cp " + fn + " "
+                        + params.get<std::string>("output_directory") + "/input.csv";
+  ASSERT_(0==std::system(cmd.c_str()), "could not save a copy of \"input.csv\"");
+  //
+  if ( false )
+    std::cout << ("[input file: "+fn+"; "
+                 +std::to_string(biochem.size())+" biochemicals; "
+                 +std::to_string(cells.size())+" cell phenotypes]")
+              << std::endl;
+  // ...and we are done
 }
 // =============================================================================
 inline
@@ -2396,32 +2414,21 @@ inline
 int simulate(const std::string& fname, const int seed)
 {
   // read all the model parameters
+  std::cout << "Parse input file(s)..." << std::endl;
   std::vector<std::string> biochem;
   std::map<int,std::string> cells;
   read_csv_file(fname, cells, biochem);
-  std::cout << "Parameter read complete..." << std::endl;
   //
-  std::cout << ("[input file: "+fname+"; "
-               +std::to_string(biochem.size())+" biochemicals; "
-               +std::to_string(cells.size())+" cell phenotypes]") << std::endl;
-  //
-  params.set<std::vector<std::string>>("substances") = biochem;
-  params.set<int>("N_biochemicals") = biochem.size();
-  params.set<int>("N_phenotypes") = cells.size();
-  params.set<int>("N_vessel_IDs") = 0;
+  std::cout << "BioDynaMo initializes..." << std::endl;
   // initialize BioDynaMo modules
   bdm::neuroscience::InitModule();
-  // initialize the BioDynaMo simulation
+  // initialize the BioDynaMo simulation engine
   bdm::Simulation sim(params.get<std::string>("simulation_title"), set_bdm_params);
   sim.Activate();
   sim.GetEnvironment()->Update();
   sim.GetRandom()->SetSeed(0==seed ? time(0) : seed);
-  // copy the input file into the results directory
-  const std::string cmd = "cp " + fname + " "
-                        + params.get<std::string>("output_directory") + "/input.csv";
-  ASSERT_(0==std::system(cmd.c_str()), "could not save a copy of \"input.csv\"");
-  // now let's start with the simulation initializations
-  std::cout << "Simulation initializes..." << std::endl;
+  //
+  std::cout << "ABM4bio initializes..." << std::endl;
   // load the data for the obstacles in the simulation
   init_obstacles();
   // load all biochemicals in the simulation
@@ -2464,12 +2471,13 @@ int simulate(const std::string& fname, const int seed)
       reinit_cells(sim, cells);
       // reset some data for biochemical species (if dynamic)
       reinit_biochemicals(sim, biochem, time);
-      // check for cells input/output flux to the domain
+      // check for cells in/out-flux to the domain
       ioflux_cells(sim, cells, time);
       // ...and convection field (if present)
       set_convection(sim, time);
     }
-  std::cout << "Simulation terminating..." << std::endl;
+  //
+  std::cout << "Simulation completed..." << std::endl;
   // empty the local containers
   params.clear();
   all_agents.clear();
