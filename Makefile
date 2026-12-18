@@ -35,12 +35,13 @@ source_biodynamo:
 	/bin/bash -c 'source $(ABM4bio)/libs/$(BIODYNAMO_FOLDER)/bin/thisbdm.sh'
 clean:
 	biodynamo clean && \
-	rm -rf $(ABM4bio)/build
-fresh:
-	make clean; \
+	rm -rf $(ABM4bio)/build; rm -rf $(ABM4bio)/examples/*/results
+abm4bio:
 	mkdir $(ABM4bio)/build; cd $(ABM4bio)/build; \
 	cmake -DCMAKE_C_COMPILER=$(CC) -DCMAKE_CXX_COMPILER=$(CXX) .. && \
 	make -j 4
+fresh:
+	make clean; make abm4bio
 %:
 	echo "\n\n *****************"; \
 	echo     " *** Running test: "$@; \
