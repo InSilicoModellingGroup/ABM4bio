@@ -294,9 +294,6 @@ void read_csv_file(const std::string& fn,
     if (params.get<int>("diffusion_grid/spatial_resolution")<=2)
       ABORT_("model parameter \"diffusion_grid/spatial_resolution\" is initialized wrong");
     //
-    if (!params.have_parameter<bool>("diffusion_grid/save_gradients"))
-      params.set<bool>("diffusion_grid/save_gradients") = true;
-    //
     if (!params.have_parameter<double>("domain_tolerance"))
       params.set<double>("domain_tolerance") = 0.01*(params.get<double>("max_boundary")
                                                     -params.get<double>("min_boundary"));
@@ -690,7 +687,7 @@ void set_bdm_params(bdm::Param* p)
   p->max_bound = params.get<double>("max_boundary");
   p->simulation_max_displacement = params.get<double>("cell/max_displacement");
   p->detect_static_agents = params.get<double>("cell/max_displacement") ? true : false;
-  p->calculate_gradients = params.get<bool>("diffusion_grid/save_gradients");
+  p->calculate_gradients = true;
   p->environment = "uniform_grid";
   p->diffusion_method = "euler";
   p->diffusion_boundary_condition = "open";
