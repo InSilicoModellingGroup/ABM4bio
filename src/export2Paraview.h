@@ -36,17 +36,22 @@ void save_cell_data(bdm::Simulation& sim, const int time)
   unsigned int n_VTK_points = 0;
   unsigned int n_VTK_cells = 0;
   //
+  // iterate for the number of biological cells in the simulation,
+  // where each biological cell will correspond to one (nodal) point
   rm->ForEachAgent([&] (bdm::Agent* a) {
     if (auto* cell = dynamic_cast<bdm::BiologicalCell*>(a))
       {
         ++n_VTK_points;
       }
   });
-  //
+  // then each biological cell will correspond to one
+  // (VTK-based) cell, so that point cloud will consist
+  // of a list of VTK_VERTEX cells
   n_VTK_cells = n_VTK_points;
   //
   // create the output VTU file
   std::ofstream fout(fname);
+  ASSERT_(fout.good(),"file \""+fname+"\" cannot be accessed");
   //
   fout << "<?xml version=\"1.0\"?>" << std::endl;
   fout << "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">" << std::endl;
@@ -270,13 +275,13 @@ void save_cell_data(bdm::Simulation& sim, const int time)
   });
   fout << std::endl
        << "        </DataArray>" << std::endl;
-  //++++++++++++++++++++++++
-  if ( ! simplify_output ) {
-  //++++++++++++++++++++++++
-  const int max_number_of_species = params.get<int>("regulatory_network/number_of_species/max");
-  if ( max_number_of_species )
+  if (params.get<int>("regulatory_network/number_of_species/max"))
     {
-      const std::string s = std::to_string(max_number_of_species);
+      const int max_number_of_species =
+        params.get<int>("regulatory_network/number_of_species/max");
+      const std::string s =
+        std::to_string(max_number_of_species);
+      //
       fout << "        <DataArray type=\"Float64\" Name=\"reg_net\" NumberOfComponents=\""<<s<<"\" format=\"ascii\">" << std::endl;
       rm->ForEachAgent([&] (bdm::Agent* a) {
         if (auto* cell = dynamic_cast<bdm::BiologicalCell*>(a))
@@ -292,9 +297,6 @@ void save_cell_data(bdm::Simulation& sim, const int time)
       fout << std::endl
            << "        </DataArray>" << std::endl;
     }
-  //++++++++++++++++++++++++
-  } // ...end if-statement
-  //++++++++++++++++++++++++
   fout << "      </PointData>" << std::endl;
   fout << "      <Cells>" << std::endl;
   fout << "        <DataArray type=\"Int32\" Name=\"offsets\" NumberOfComponents=\"1\" format=\"ascii\">" << std::endl;
@@ -318,7 +320,7 @@ void save_cell_data(bdm::Simulation& sim, const int time)
   fout << "        <DataArray type=\"Int32\" Name=\"types\" NumberOfComponents=\"1\" format=\"ascii\">" << std::endl;
   for (unsigned int ipnt=0; ipnt<n_VTK_points; ipnt++)
     {
-      // VTK_ERTEX
+      // VTK_VERTEX
       fout << ' ' << 1;
     }
   fout << std::endl
@@ -350,6 +352,10 @@ void save_cell_protrusion_data(bdm::Simulation& sim, const int time)
   // counter of protrusion nodes
   int node = 0;
   //
+  // iterate for all biological cells and for those that
+  // contain at least one protrusion, then take that each
+  // biological protrusion is a two-point segment, which is
+  // described in Paraview as a VTK_LINE cell
   rm->ForEachAgent([&] (bdm::Agent* a) {
     if (auto* protrusion = dynamic_cast<bdm::CellProtrusion*>(a))
       if (nullptr!=protrusion->GetCell())
@@ -368,6 +374,11 @@ void save_cell_protrusion_data(bdm::Simulation& sim, const int time)
           "unexpected initialization error occurred");
   //
   bool set_a_dummy_protrusion = false;
+  // in case there is no biological cell in the simulation
+  // with protrusions, then simply create some "dummy" data
+  // i.e., one segment from the one end to the opposite one
+  // of the simulation domain, so as to avoid having the
+  // Paraview file empty
   if ( ! n_VTK_points )
     { // set a dummy protrusion
       n_VTK_points += 2;
@@ -381,6 +392,7 @@ void save_cell_protrusion_data(bdm::Simulation& sim, const int time)
   //
   // create the output VTU file
   std::ofstream fout(fname);
+  ASSERT_(fout.good(),"file \""+fname+"\" cannot be accessed");
   //
   fout << "<?xml version=\"1.0\"?>" << std::endl;
   fout << "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">" << std::endl;
@@ -587,7 +599,7 @@ void save_diffusion_grid_data(bdm::Simulation& sim, const int time)
   //
   // space vectors corresponding to the diffusion grid
   // the size of which in principle is the same for all substances
-  if ( dg_vec.empty() )
+  if (dg_vec.empty())
     {
       // check first for type of simulation domain
       if (params.get<bool>("simulation_domain_is_2D"))
@@ -628,16 +640,21 @@ void save_diffusion_grid_data(bdm::Simulation& sim, const int time)
         }
       // ...initialization is complete
     }
+  // for the diffusion grid (which works for all biochemicals in that
+  // respect) we save the sample points of BioDynaMo's in-house
+  // finite difference solver as a point cloud, which is represented
+  // in Paraview as a VTK_POLY_VERTEX cell
   //
   const int n_points = dg_vec.size();
   //
   // create the output VTU file
   std::ofstream fout(fname);
+  ASSERT_(fout.good(),"file \""+fname+"\" cannot be accessed");
   //
   fout << "<?xml version=\"1.0\"?>" << std::endl;
   fout << "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">" << std::endl;
   fout << "  <UnstructuredGrid>" << std::endl;
-  fout << "    <Piece NumberOfPoints=\"" << n_points << "\" NumberOfCells=\"" << 1 << "\">" << std::endl;
+  fout << "    <Piece NumberOfPoints=\"" << n_points << "\" NumberOfCells=\"1\">" << std::endl;
   fout << "      <Points>" << std::endl;
   fout << "        <DataArray type=\"Float64\" NumberOfComponents=\"3\" format=\"ascii\">" << std::endl;
   for (int P=0; P<n_points; P++)
@@ -785,6 +802,9 @@ void save_vessel_data(bdm::Simulation& sim, const int time)
   // counter of vascular nodes
   int node = 0;
   //
+  // we iterate for all vessel agents and we consider being
+  // exported as two-point line segments - these are represented
+  // in Paraview as VTK_LINE cells
   rm->ForEachAgent([&] (bdm::Agent* a) {
     if (auto* vessel = dynamic_cast<bdm::Vessel*>(a))
       {
@@ -803,6 +823,7 @@ void save_vessel_data(bdm::Simulation& sim, const int time)
   //
   // create the output VTU file
   std::ofstream fout(fname);
+  ASSERT_(fout.good(),"file \""+fname+"\" cannot be accessed");
   //
   fout << "<?xml version=\"1.0\"?>" << std::endl;
   fout << "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">" << std::endl;

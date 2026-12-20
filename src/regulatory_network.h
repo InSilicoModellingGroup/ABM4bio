@@ -46,7 +46,9 @@ int read_regulatory_network_data(const std::string& fname, RegulatoryNetworkData
   //
   int number_of_species = 0;
   //
-  fin >> rn.time_step >> rn.time_step_subdivision >> number_of_species;
+  fin >> rn.time_step;
+  fin >> rn.time_step_subdivision;
+  fin >> number_of_species;
   //
   rn.time = 0.0;
   // now read the regulatory network parameters respectively
