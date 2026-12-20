@@ -14,7 +14,6 @@
 #define _CELL_PROTRUSION_H_
 // =============================================================================
 #include "./global.h"
-#include "./biochemical.h"
 #include "neuroscience/new_agent_event/split_neurite_element_event.h"
 #include "neuroscience/new_agent_event/neurite_branching_event.h"
 #include "./obstacles.h"

@@ -15,7 +15,6 @@
 // =============================================================================
 #include "./global.h"
 #include "./biology.h"
-#include "./biochemical.h"
 #include "./cell_protrusion.h"
 #include "./obstacles.h"
 #include "./io_flux.h"
