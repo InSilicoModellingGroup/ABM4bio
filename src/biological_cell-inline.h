@@ -167,11 +167,6 @@ void bdm::BiologicalCell::RunBiochemics()
       // access the BioDynaMo diffusion grid
       auto* dg = rm->GetDiffusionGrid(*ci);
       const std::string BC_name = dg->GetContinuumName(); // biochemical name
-      Biochemical BC_id =
-        static_cast<Biochemical>(dg->GetContinuumId()); // biochemical ID
-      //
-      // skip following calculations for radiation!!!
-      if ( Biochemical::RAD == BC_id ) continue;
       //
       if (! this->params()->have_parameter<double>(CP_name+"/"+BC_name+"/secretion/net_balance"))
         continue;
