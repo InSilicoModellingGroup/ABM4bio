@@ -21,7 +21,7 @@ int main(int argc, const char* argv[])
   std::cout << "]" << std::endl;
   //
   std::string fname = "input.csv";
-  int seed = 0;
+  int seed = 12345;
   switch (argc)
     {
       case 1 :
